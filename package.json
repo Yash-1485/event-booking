@@ -1,0 +1,26 @@
+{
+    "name": "event-booking-project",
+    "author": "Yash",
+    "private": true,
+    "workspaces": [
+        "apps/web",
+        "apps/api",
+        "packages/shared"
+    ],
+    "scripts": {
+        "dev:web": "npm run dev -w apps/web",
+        "dev:api": "npm run dev -w apps/api",
+        "test:api": "npm run test -w apps/api",
+        "test:web": "npm run test -w apps/web",
+        "test": "npm run test:api && npm run test:web",
+        "build": "npm run build -w apps/api && npm run build -w apps/web",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "eslint": "^9.39.5",
+        "prettier": "^3.10.2",
+        "typescript": "^5.9.3"
+    }
+}
