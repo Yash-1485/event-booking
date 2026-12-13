@@ -7,27 +7,34 @@ async function main() {
     const adminPasswordHash = await bcrypt.hash('admin@123!', 10);
     const userPasswordHash = await bcrypt.hash('user@123!', 10);
 
-    await prisma.user.upsert({
-        where: { email: 'admin@eventbook.local' },
-        update: {},
-        create: {
+    const seedUsers = [
+        {
             name: 'Admin User',
             email: 'admin@eventbook.local',
             passwordHash: adminPasswordHash,
-            role: 'ADMIN',
+            role: 'ADMIN' as const,
         },
-    });
-
-    await prisma.user.upsert({
-        where: { email: 'user@eventbook.local' },
-        update: {},
-        create: {
+        {
+            name: 'Operations Admin',
+            email: 'admin2@eventbook.local',
+            passwordHash: adminPasswordHash,
+            role: 'ADMIN' as const,
+        },
+        {
             name: 'Demo User',
             email: 'user@eventbook.local',
             passwordHash: userPasswordHash,
-            role: 'USER',
+            role: 'USER' as const,
         },
-    });
+    ];
+
+    for (const account of seedUsers) {
+        await prisma.user.upsert({
+            where: { email: account.email },
+            update: {},
+            create: account,
+        });
+    }
 
     const sampleEvents = [
         {
@@ -46,11 +53,44 @@ async function main() {
             name: 'Indie Rock Night',
             venue: 'City Amphitheater',
             category: 'CONCERT' as const,
-            description: 'Live performances under the stars.',
+            description: 'Live performances under the stars with local and touring bands.',
             dateTime: new Date(Date.now() + 86400000 * 21),
             price: 59.5,
             totalSeats: 200,
             availableSeats: 200,
+        },
+        {
+            eventCode: 'WORK-2027-03',
+            name: 'Modern React & TDD Workshop',
+            venue: 'Innovation Hub Room B',
+            category: 'WORKSHOP' as const,
+            description: 'Hands-on full-day workshop on test-driven UI engineering.',
+            dateTime: new Date(Date.now() + 86400000 * 28),
+            price: 85.0,
+            totalSeats: 40,
+            availableSeats: 40,
+        },
+        {
+            eventCode: 'SPRT-2027-04',
+            name: 'City Championship Finals',
+            venue: 'Metro Indoor Arena',
+            category: 'SPORTS' as const,
+            description: 'Season-finale basketball showdown with courtside seating.',
+            dateTime: new Date(Date.now() + 86400000 * 35),
+            price: 75.0,
+            totalSeats: 300,
+            availableSeats: 300,
+        },
+        {
+            eventCode: 'THTR-2027-05',
+            name: 'The Glass Stage Play',
+            venue: 'Grand Lyric Theater',
+            category: 'THEATER' as const,
+            description: 'Evening contemporary drama performed by the national ensemble.',
+            dateTime: new Date(Date.now() + 86400000 * 42),
+            price: 49.0,
+            totalSeats: 120,
+            availableSeats: 120,
         },
     ];
 

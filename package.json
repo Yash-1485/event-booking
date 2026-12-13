@@ -10,15 +10,24 @@
     "scripts": {
         "dev:web": "npm run dev -w apps/web",
         "dev:api": "npm run dev -w apps/api",
+        "dev": "concurrently -n api,web -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
+        "setup:db": "npm run prisma:generate -w apps/api && npm run prisma:migrate -w apps/api && npm run prisma:seed -w apps/api",
+        "setup:app": "npm install && npm run setup:db && npm run build",
+        "build:web": "npm run build -w apps/web",
+        "build": "npm run build:api && npm run build:web",
+        "start:api": "npm run start -w apps/api",
+        "start:web": "npm run start -w apps/web",
+        "start": "concurrently -n api,web -c blue,green \"npm run start:api\" \"npm run start:web\"",
         "test:api": "npm run test -w apps/api",
         "test:web": "npm run test -w apps/web",
         "test": "npm run test:api && npm run test:web",
-        "build": "npm run build -w apps/api && npm run build -w apps/web",
+        "build:api": "npm run build -w apps/api",
         "lint": "eslint .",
         "format": "prettier --write .",
         "format:check": "prettier --check ."
     },
     "devDependencies": {
+        "concurrently": "^10.1.0",
         "eslint": "^9.39.5",
         "prettier": "^3.10.2",
         "typescript": "^5.9.3"
