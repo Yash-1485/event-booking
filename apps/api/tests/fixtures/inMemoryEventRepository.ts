@@ -16,13 +16,33 @@ export class InMemoryEventRepository implements IEventRepository {
 
     async findMany(filter: FindEventsFilter): Promise<{ items: Event[]; total: number }> {
         let filtered = [...this.events];
+        const now = new Date();
 
+        if (filter.upcomingOnly) {
+            filtered = filtered.filter((e) => e.dateTime > now);
+        }
         if (filter.category) {
             filtered = filtered.filter((e) => e.category === filter.category);
+        }
+        if (filter.name) {
+            const n = filter.name.toLowerCase();
+            filtered = filtered.filter((e) => e.name.toLowerCase().includes(n));
         }
         if (filter.venue) {
             const v = filter.venue.toLowerCase();
             filtered = filtered.filter((e) => e.venue.toLowerCase().includes(v));
+        }
+        if (filter.dateFrom) {
+            filtered = filtered.filter((e) => e.dateTime >= filter.dateFrom!);
+        }
+        if (filter.dateTo) {
+            filtered = filtered.filter((e) => e.dateTime <= filter.dateTo!);
+        }
+        if (filter.minPrice !== undefined) {
+            filtered = filtered.filter((e) => Number(e.price) >= filter.minPrice!);
+        }
+        if (filter.maxPrice !== undefined) {
+            filtered = filtered.filter((e) => Number(e.price) <= filter.maxPrice!);
         }
         if (filter.search) {
             const q = filter.search.toLowerCase();
@@ -73,6 +93,22 @@ export class InMemoryEventRepository implements IEventRepository {
             ...current,
             ...data,
             price: data.price !== undefined ? new Prisma.Decimal(data.price) : current.price,
+            updatedAt: new Date(),
+        };
+        this.events[idx] = updated;
+        return updated;
+    }
+
+    async addSeats(id: string, seats: number): Promise<Event> {
+        const idx = this.events.findIndex((e) => e.id === id);
+        if (idx === -1) {
+            throw new Error(`Event ${id} not found`);
+        }
+        const current = this.events[idx];
+        const updated: Event = {
+            ...current,
+            totalSeats: current.totalSeats + seats,
+            availableSeats: current.availableSeats + seats,
             updatedAt: new Date(),
         };
         this.events[idx] = updated;

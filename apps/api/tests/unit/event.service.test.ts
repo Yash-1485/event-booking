@@ -113,6 +113,49 @@ describe('EventService (Unit)', () => {
             expect(result.totalPages).toBe(1);
         });
 
+        it('listEvents excludes past events (returns upcoming events only)', async () => {
+            await eventRepository.create({
+                eventCode: 'PAST-EVT',
+                name: 'Past Event',
+                venue: 'Old Hall',
+                category: 'OTHER',
+                description: 'Already ended',
+                dateTime: new Date(Date.now() - 86_400_000),
+                price: 10,
+                totalSeats: 20,
+                availableSeats: 20,
+            });
+
+            const result = await eventService.listEvents({ page: 1, limit: 10 });
+            expect(result.items.every((e) => e.dateTime > new Date())).toBe(true);
+            expect(result.items.some((e) => e.eventCode === 'PAST-EVT')).toBe(false);
+        });
+
+        it('searchEvents filters by name, date range, and price range', async () => {
+            const result = await eventService.searchEvents({
+                page: 1,
+                limit: 10,
+                name: 'node',
+                minPrice: 80,
+                maxPrice: 120,
+                dateFrom: futureDate(1),
+                dateTo: futureDate(7),
+            });
+
+            expect(result.items).toHaveLength(1);
+            expect(result.items[0].eventCode).toBe('CONF-1');
+        });
+
+        it('searchEvents throws BadRequestError when minPrice > maxPrice or dateFrom > dateTo', async () => {
+            await expect(
+                eventService.searchEvents({ minPrice: 200, maxPrice: 50 }),
+            ).rejects.toThrow(BadRequestError);
+
+            await expect(
+                eventService.searchEvents({ dateFrom: futureDate(10), dateTo: futureDate(2) }),
+            ).rejects.toThrow(BadRequestError);
+        });
+
         it('throws NotFoundError when getting non-existent event by ID', async () => {
             await expect(eventService.getEventById('missing-id')).rejects.toThrow(NotFoundError);
         });
@@ -155,6 +198,53 @@ describe('EventService (Unit)', () => {
             await expect(
                 eventService.updateEvent(created.id, { totalSeats: 10 }),
             ).rejects.toThrow(BadRequestError);
+        });
+
+        it('throws ConflictError when updating eventCode to one already used by another event', async () => {
+            await eventService.createEvent({
+                eventCode: 'CODE-A',
+                name: 'Event A',
+                venue: 'Hall A',
+                category: 'CONFERENCE',
+                description: 'A',
+                dateTime: futureDate(5),
+                price: 50,
+                totalSeats: 20,
+            });
+            const eventB = await eventService.createEvent({
+                eventCode: 'CODE-B',
+                name: 'Event B',
+                venue: 'Hall B',
+                category: 'CONFERENCE',
+                description: 'B',
+                dateTime: futureDate(6),
+                price: 50,
+                totalSeats: 20,
+            });
+
+            await expect(
+                eventService.updateEvent(eventB.id, { eventCode: 'code-a' }),
+            ).rejects.toThrow(ConflictError);
+        });
+
+        it('addSeats increments both totalSeats and availableSeats and rejects non-positive seats', async () => {
+            const created = await eventService.createEvent({
+                eventCode: 'SEAT-1',
+                name: 'Seat Event',
+                venue: 'Arena',
+                category: 'SPORTS',
+                description: 'Sports',
+                dateTime: futureDate(6),
+                price: 50,
+                totalSeats: 100,
+            });
+
+            const updated = await eventService.addSeats(created.id, 50);
+            expect(updated.totalSeats).toBe(150);
+            expect(updated.availableSeats).toBe(150);
+
+            await expect(eventService.addSeats(created.id, 0)).rejects.toThrow(BadRequestError);
+            await expect(eventService.addSeats(created.id, 2.5)).rejects.toThrow(BadRequestError);
         });
 
         it('deletes an existing event and throws NotFoundError for missing event', async () => {

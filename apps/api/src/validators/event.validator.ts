@@ -22,6 +22,7 @@ export const createEventSchema = z.object({
 
 export const updateEventSchema = z
     .object({
+        eventCode: z.string().trim().min(1).max(50).optional(),
         name: z.string().trim().min(1).max(150).optional(),
         venue: z.string().trim().min(1).max(150).optional(),
         category: z.enum(eventCategories).optional(),
@@ -34,10 +35,26 @@ export const updateEventSchema = z
         message: 'At least one field must be provided for update',
     });
 
+export const addSeatsSchema = z.object({
+    seats: z.number().int().positive('Seats to add must be a positive integer'),
+});
+
 export const listEventsQuerySchema = z.object({
     page: z.coerce.number().int().positive().optional(),
     limit: z.coerce.number().int().positive().max(50).optional(),
     category: z.enum(eventCategories).optional(),
     venue: z.string().trim().min(1).optional(),
     search: z.string().trim().min(1).optional(),
+});
+
+export const searchEventsQuerySchema = z.object({
+    page: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().max(50).optional(),
+    name: z.string().trim().min(1).optional(),
+    venue: z.string().trim().min(1).optional(),
+    category: z.enum(eventCategories).optional(),
+    dateFrom: z.string().datetime().optional(),
+    dateTo: z.string().datetime().optional(),
+    minPrice: z.coerce.number().nonnegative().optional(),
+    maxPrice: z.coerce.number().nonnegative().optional(),
 });

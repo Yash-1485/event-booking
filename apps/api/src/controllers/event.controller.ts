@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/event.service.js';
-import type { ListEventsQuery } from '../types/event.types.js';
+import type { ListEventsQuery, SearchEventsQuery } from '../types/event.types.js';
 import { sendSuccessResponse } from '../utils/response.js';
 
 export class EventController {
@@ -24,6 +24,15 @@ export class EventController {
         }
     };
 
+    search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const result = await this.eventService.searchEvents(req.query as SearchEventsQuery);
+            sendSuccessResponse(res, 200, result);
+        } catch (err) {
+            next(err);
+        }
+    };
+
     getById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const event = await this.eventService.getEventById(req.params.id as string);
@@ -37,6 +46,18 @@ export class EventController {
         try {
             const event = await this.eventService.updateEvent(req.params.id as string, req.body);
             sendSuccessResponse(res, 200, { event }, 'Event updated successfully');
+        } catch (err) {
+            next(err);
+        }
+    };
+
+    addSeats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const event = await this.eventService.addSeats(
+                req.params.id as string,
+                req.body.seats,
+            );
+            sendSuccessResponse(res, 200, { event }, 'Seats added successfully');
         } catch (err) {
             next(err);
         }

@@ -13,6 +13,7 @@ export interface CreateEventInput {
 }
 
 export interface UpdateEventInput {
+    eventCode?: string;
     name?: string;
     venue?: string;
     category?: EventCategory;
@@ -35,6 +36,7 @@ export interface CreateEventRecordInput {
 }
 
 export interface UpdateEventRecordInput {
+    eventCode?: string;
     name?: string;
     venue?: string;
     category?: EventCategory;
@@ -49,4 +51,14 @@ export interface ListEventsQuery extends PaginationQuery {
     category?: EventCategory;
     venue?: string;
     search?: string;
+}
+
+export interface SearchEventsQuery extends PaginationQuery {
+    name?: string;
+    venue?: string;
+    category?: EventCategory;
+    dateFrom?: Date | string;
+    dateTo?: Date | string;
+    minPrice?: number;
+    maxPrice?: number;
 }

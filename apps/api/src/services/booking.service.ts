@@ -54,23 +54,34 @@ export class BookingService {
             throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
         }
 
-        this.assertBookingAccess(booking, requester);
+        if (booking.userId !== requester.userId && requester.role !== 'ADMIN') {
+            throw new ForbiddenError('You do not have access to this booking', 'FORBIDDEN');
+        }
         return booking;
     }
 
     async cancelBooking(bookingId: string, requester: AuthUser): Promise<Booking> {
-        const booking = await this.getBookingById(bookingId, requester);
+        const booking = await this.bookingRepository.findById(bookingId);
+        if (!booking) {
+            throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+        }
+
+        if (booking.userId !== requester.userId) {
+            throw new ForbiddenError('Only the booking owner can cancel this booking', 'FORBIDDEN');
+        }
 
         if (booking.status === 'CANCELLED') {
             throw new ConflictError('Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
         }
 
-        return this.bookingRepository.cancelWithSeatRestore(booking.id);
-    }
-
-    private assertBookingAccess(booking: Booking, requester: AuthUser): void {
-        if (booking.userId !== requester.userId && requester.role !== 'ADMIN') {
-            throw new ForbiddenError('You do not have access to this booking', 'FORBIDDEN');
+        const event = await this.eventRepository.findById(booking.eventId);
+        if (event && event.dateTime <= new Date()) {
+            throw new BadRequestError(
+                'Cannot cancel booking after the event has started',
+                'EVENT_ALREADY_STARTED',
+            );
         }
+
+        return this.bookingRepository.cancelWithSeatRestore(booking.id);
     }
 }

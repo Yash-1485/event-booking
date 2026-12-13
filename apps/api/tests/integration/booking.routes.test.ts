@@ -31,15 +31,15 @@ describe('Booking Routes (Integration)', () => {
         });
     }
 
-    describe('POST /api/bookings', () => {
+    describe('POST /api/events/:id/book', () => {
         it('creates a booking, decrements availableSeats atomically, and returns 201', async () => {
             const { token } = await createAuthenticatedUser('USER');
             const event = await seedEvent(10, 75);
 
             const response = await request(app)
-                .post('/api/bookings')
+                .post(`/api/events/${event.id}/book`)
                 .set('Authorization', `Bearer ${token}`)
-                .send({ eventId: event.id, tickets: 3 });
+                .send({ tickets: 3 });
 
             expect(response.status).toBe(201);
             expect(response.body.success).toBe(true);
@@ -53,8 +53,8 @@ describe('Booking Routes (Integration)', () => {
 
         it('returns 401 when unauthenticated', async () => {
             const response = await request(app)
-                .post('/api/bookings')
-                .send({ eventId: 'evt_1', tickets: 1 });
+                .post('/api/events/evt_1/book')
+                .send({ tickets: 1 });
 
             expect(response.status).toBe(401);
         });
@@ -64,9 +64,9 @@ describe('Booking Routes (Integration)', () => {
             const event = await seedEvent(2, 50);
 
             const response = await request(app)
-                .post('/api/bookings')
+                .post(`/api/events/${event.id}/book`)
                 .set('Authorization', `Bearer ${token}`)
-                .send({ eventId: event.id, tickets: 5 });
+                .send({ tickets: 5 });
 
             expect(response.status).toBe(409);
             expect(response.body.error.code).toBe('INSUFFICIENT_SEATS');
@@ -80,9 +80,9 @@ describe('Booking Routes (Integration)', () => {
             const event = await seedEvent(10, 40);
 
             const createRes = await request(app)
-                .post('/api/bookings')
+                .post(`/api/events/${event.id}/book`)
                 .set('Authorization', `Bearer ${user1.token}`)
-                .send({ eventId: event.id, tickets: 2 });
+                .send({ tickets: 2 });
 
             const bookingId = createRes.body.data.booking.id as string;
 
@@ -102,20 +102,20 @@ describe('Booking Routes (Integration)', () => {
         });
     });
 
-    describe('PATCH /api/bookings/:id/cancel', () => {
+    describe('POST /api/bookings/:id/cancel', () => {
         it('cancels booking, restores availableSeats, and rejects duplicate cancellation', async () => {
             const { token } = await createAuthenticatedUser('USER');
             const event = await seedEvent(10, 50);
 
             const createRes = await request(app)
-                .post('/api/bookings')
+                .post(`/api/events/${event.id}/book`)
                 .set('Authorization', `Bearer ${token}`)
-                .send({ eventId: event.id, tickets: 4 });
+                .send({ tickets: 4 });
 
             const bookingId = createRes.body.data.booking.id as string;
 
             const cancelRes = await request(app)
-                .patch(`/api/bookings/${bookingId}/cancel`)
+                .post(`/api/bookings/${bookingId}/cancel`)
                 .set('Authorization', `Bearer ${token}`);
 
             expect(cancelRes.status).toBe(200);
@@ -125,11 +125,35 @@ describe('Booking Routes (Integration)', () => {
             expect(updatedEvent?.availableSeats).toBe(10);
 
             const secondCancel = await request(app)
-                .patch(`/api/bookings/${bookingId}/cancel`)
+                .post(`/api/bookings/${bookingId}/cancel`)
                 .set('Authorization', `Bearer ${token}`);
 
             expect(secondCancel.status).toBe(409);
             expect(secondCancel.body.error.code).toBe('BOOKING_ALREADY_CANCELLED');
+        });
+
+        it('returns 400 when cancelling after the event has started', async () => {
+            const { token } = await createAuthenticatedUser('USER');
+            const event = await seedEvent(10, 50);
+
+            const createRes = await request(app)
+                .post(`/api/events/${event.id}/book`)
+                .set('Authorization', `Bearer ${token}`)
+                .send({ tickets: 2 });
+
+            const bookingId = createRes.body.data.booking.id as string;
+
+            await prisma.event.update({
+                where: { id: event.id },
+                data: { dateTime: new Date(Date.now() - 60_000) },
+            });
+
+            const cancelRes = await request(app)
+                .post(`/api/bookings/${bookingId}/cancel`)
+                .set('Authorization', `Bearer ${token}`);
+
+            expect(cancelRes.status).toBe(400);
+            expect(cancelRes.body.error.code).toBe('EVENT_ALREADY_STARTED');
         });
     });
 });

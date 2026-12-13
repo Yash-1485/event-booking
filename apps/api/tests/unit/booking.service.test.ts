@@ -50,9 +50,13 @@ describe('BookingService (Unit)', () => {
             expect(updatedEvent?.availableSeats).toBe(7);
         });
 
-        it('throws BadRequestError when tickets is less than 1', async () => {
+        it('throws BadRequestError when tickets is less than 1 or non-integer', async () => {
             await expect(
                 bookingService.createBooking('user_1', { eventId: 'event_1', tickets: 0 }),
+            ).rejects.toThrow(BadRequestError);
+
+            await expect(
+                bookingService.createBooking('user_1', { eventId: 'event_1', tickets: 1.5 }),
             ).rejects.toThrow(BadRequestError);
         });
 
@@ -178,6 +182,57 @@ describe('BookingService (Unit)', () => {
             await expect(
                 bookingService.cancelBooking(booking.id, { userId: 'user_1', role: 'USER' }),
             ).rejects.toThrow(ConflictError);
+        });
+
+        it('throws ForbiddenError when an ADMIN who did not make the booking tries to cancel it', async () => {
+            const event = await eventRepository.create({
+                eventCode: 'OWNER-ONLY',
+                name: 'Owner Only Event',
+                venue: 'Hall',
+                category: 'CONFERENCE',
+                description: 'Conf',
+                dateTime: futureDate(8),
+                price: 50,
+                totalSeats: 20,
+                availableSeats: 20,
+            });
+
+            const booking = await bookingService.createBooking('user_1', {
+                eventId: event.id,
+                tickets: 1,
+            });
+
+            await expect(
+                bookingService.cancelBooking(booking.id, { userId: 'admin_1', role: 'ADMIN' }),
+            ).rejects.toThrow(ForbiddenError);
+        });
+
+        it('throws BadRequestError when cancelling a booking after the event has started', async () => {
+            const event = await eventRepository.create({
+                eventCode: 'STARTED-1',
+                name: 'Started Event',
+                venue: 'Hall',
+                category: 'CONCERT',
+                description: 'Live',
+                dateTime: futureDate(1),
+                price: 50,
+                totalSeats: 20,
+                availableSeats: 20,
+            });
+
+            const booking = await bookingService.createBooking('user_1', {
+                eventId: event.id,
+                tickets: 2,
+            });
+
+            // Simulate time passing so the event has started
+            await eventRepository.update(event.id, {
+                dateTime: new Date(Date.now() - 60_000),
+            });
+
+            await expect(
+                bookingService.cancelBooking(booking.id, { userId: 'user_1', role: 'USER' }),
+            ).rejects.toThrow(BadRequestError);
         });
     });
 });

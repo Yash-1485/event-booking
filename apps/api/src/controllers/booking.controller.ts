@@ -6,12 +6,15 @@ import { sendSuccessResponse } from '../utils/response.js';
 export class BookingController {
     constructor(private readonly bookingService: BookingService) {}
 
-    create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    bookForEvent = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             if (!req.user) {
                 throw new UnauthorizedError('Authentication required', 'UNAUTHORIZED');
             }
-            const booking = await this.bookingService.createBooking(req.user.userId, req.body);
+            const booking = await this.bookingService.createBooking(req.user.userId, {
+                eventId: req.params.id as string,
+                tickets: req.body.tickets,
+            });
             sendSuccessResponse(res, 201, { booking }, 'Booking confirmed');
         } catch (err) {
             next(err);
