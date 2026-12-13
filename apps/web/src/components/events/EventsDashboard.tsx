@@ -2,6 +2,7 @@
 
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { BookEventDialog } from '@/components/bookings/BookEventDialog';
 import { Pagination } from '@/components/common/Pagination';
 import { EventCard } from '@/components/events/EventCard';
 import {
@@ -48,6 +49,7 @@ export function EventsDashboard({ onBookEvent, refreshKey = 0 }: EventsDashboard
     const [totalPages, setTotalPages] = useState(1);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
     const fetchEvents = useCallback(async () => {
         setIsLoading(true);
@@ -111,12 +113,14 @@ export function EventsDashboard({ onBookEvent, refreshKey = 0 }: EventsDashboard
     function handleApplyFilters() {
         setPage(1);
         setAppliedFilters(draftFilters);
+        setIsFiltersOpen(false);
     }
 
     function handleResetFilters() {
         setDraftFilters(INITIAL_EVENT_FILTERS);
         setAppliedFilters(INITIAL_EVENT_FILTERS);
         setPage(1);
+        setIsFiltersOpen(false);
     }
 
     const activeFilters = hasAnyActiveFilter(appliedFilters);
@@ -179,13 +183,25 @@ export function EventsDashboard({ onBookEvent, refreshKey = 0 }: EventsDashboard
                         <EventCard
                             key={evt.id}
                             event={evt}
-                            onBook={(selected) => onBookEvent?.(selected)}
+                            onBook={(selected) => {
+                                if (onBookEvent) {
+                                    onBookEvent(selected);
+                                } else {
+                                    setSelectedEvent(selected);
+                                }
+                            }}
                         />
                     ))}
                 </div>
             )}
 
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+            <BookEventDialog
+                event={selectedEvent}
+                onClose={() => setSelectedEvent(null)}
+                onBooked={() => void fetchEvents()}
+            />
         </section>
     );
 }

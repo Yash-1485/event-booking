@@ -108,12 +108,16 @@ describe('EventsDashboard', () => {
                 minPrice: 20,
             });
         });
+        expect(screen.queryByLabelText(/min price/i)).not.toBeInTheDocument();
 
-        // Clear all filters
-        await user.click(screen.getAllByRole('button', { name: /clear all/i })[0]);
+        // Re-open filters and click Clear All inside filter card
+        await user.click(screen.getByRole('button', { name: /filters/i }));
+        expect(screen.getByLabelText(/min price/i)).toBeInTheDocument();
+        await user.click(screen.getAllByRole('button', { name: /clear all/i })[1]);
 
         await waitFor(() => {
             expect(mockListEvents).toHaveBeenLastCalledWith({ page: 1, limit: 9 });
         });
+        expect(screen.queryByLabelText(/min price/i)).not.toBeInTheDocument();
     });
 });
