@@ -7,6 +7,12 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "EventBook — Event Ticket Booking",
   description: "Browse upcoming events, book tickets, and manage your reservations.",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico" },
+    ],
+  },
 };
 
 export default function RootLayout({

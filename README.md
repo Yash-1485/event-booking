@@ -63,41 +63,20 @@ NEXT_PUBLIC_API_URL=http://localhost:4000/api
 
 ---
 
-## 5. Local Setup & Running the Application
+## 5. Quick Start (From a Fresh Clone)
 
-### One-Command Full Setup
-From the repository root, run:
+After cloning the repository and creating `apps/api/.env` and `apps/web/.env.local` (see Section 4):
 
 ```bash
-npm run setup:app
+npm run setup:app   # Install dependencies, run DB setup (generate, migrate, seed), and build both apps
+npm run start       # Start both built API (:4000) and Web (:3000) servers concurrently
 ```
 
-This installs all workspace dependencies, runs `setup:db` (Prisma client generation, database migrations, and seed data), and builds both `apps/api` and `apps/web`.
+For local development with hot-reload instead of the production build:
 
-### Step-by-Step Setup (Alternative)
-
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-2. **Initialize database (generate Prisma client, apply migrations, and seed)**:
-   ```bash
-   npm run setup:db
-   ```
-3. **Run in Development Mode (API + Web concurrently)**:
-   ```bash
-   npm run dev
-   ```
-   Or run each server individually:
-   ```bash
-   npm run dev:api   # http://localhost:4000
-   npm run dev:web   # http://localhost:3000
-   ```
-4. **Build and Start in Production Mode**:
-   ```bash
-   npm run build     # Builds apps/api (dist/) and apps/web (.next/)
-   npm run start     # Starts both production servers concurrently
-   ```
+```bash
+npm run dev         # Start both API and Web dev servers concurrently
+```
 
 ---
 
@@ -113,24 +92,45 @@ Running `npm run setup:db` (or `npm run prisma:seed -w apps/api`) seeds the foll
 
 ---
 
-## 7. Running Tests
+## 7. What `setup:app` and `setup:db` Run Internally
 
-```bash
-npm run test:api   # Run backend Jest + Supertest suite
-npm run test:web   # Run frontend Vitest + React Testing Library suite
-npm test           # Run both backend and frontend test suites
-```
+### `npm run setup:db`
+Runs the database lifecycle commands in `apps/api` in order:
+1. `npm run prisma:generate -w apps/api` (`prisma generate`) — Generates the Prisma Client from `apps/api/prisma/schema.prisma`.
+2. `npm run prisma:migrate -w apps/api` (`prisma migrate dev`) — Applies pending database migrations to your PostgreSQL database.
+3. `npm run prisma:seed -w apps/api` (`tsx prisma/seed.ts`) — Seeds the 2 admin accounts, 1 demo user, and 5 predefined upcoming events.
+
+### `npm run setup:app`
+Runs full workspace initialization in order:
+1. `npm install` — Installs all root and workspace (`apps/api`, `apps/web`) dependencies.
+2. `npm run setup:db` — Executes the 3 Prisma steps listed above.
+3. `npm run build` — Compiles `apps/api` (`dist/`) and builds `apps/web` (`.next/`).
 
 ---
 
-## 8. Available Root Scripts
+## 8. Scripts Reference
 
-| Script | Description |
-| --- | --- |
-| `npm run setup:app` | Install dependencies, set up database, and build both apps |
-| `npm run setup:db` | Generate Prisma client, run migrations, and seed database |
-| `npm run dev` | Start both `api` and `web` dev servers concurrently |
-| `npm run build` | Build both `apps/api` and `apps/web` |
-| `npm run start` | Start both built `api` and `web` servers concurrently |
-| `npm test` | Run backend and frontend test suites |
-| `npm run format` | Format codebase with Prettier |
+```bash
+# Setup
+npm run setup:app   # Install dependencies, run setup:db, and build both apps
+npm run setup:db    # Generate Prisma client, apply migrations, and seed data
+
+# Development
+npm run dev         # Run API and Web dev servers concurrently
+npm run dev:api     # Run Express API dev server (:4000)
+npm run dev:web     # Run Next.js Web dev server (:3000)
+
+# Build & Production Start
+npm run build       # Build both API (dist/) and Web (.next/)
+npm run build:api   # Build Express API only
+npm run build:web   # Build Next.js Web only
+npm run start       # Start both built API and Web servers concurrently
+npm run start:api   # Start built Express API only
+npm run start:web   # Start built Next.js Web only
+
+# Testing & Formatting
+npm test            # Run both API and Web test suites
+npm run test:api    # Run backend Jest + Supertest suite
+npm run test:web    # Run frontend Vitest + React Testing Library suite
+npm run format      # Format codebase with Prettier
+```

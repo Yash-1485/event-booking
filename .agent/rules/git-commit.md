@@ -18,7 +18,7 @@ description: Enforces conventional commit structure and AI co-authorship trailer
 
 <brief description of the changes and how AI was used, if applicable>
 
-Co-authored-by: Antigravity <AI@users.noreply.github.com>
+Co-authored-by: Antigravity <antigravity@noreply.invalid>
 ```
 
 ## Guidelines
@@ -27,7 +27,7 @@ Co-authored-by: Antigravity <AI@users.noreply.github.com>
 2. **Body**: Leave one blank line after the subject, then briefly describe the changes (and note any AI assistance, such as generating boilerplate, writing tests, or debugging).
 3. **AI Co-authorship**: For every commit where an AI tool was used (for generating boilerplate, writing code/tests, debugging, etc.), you must add the AI as a co-author.
    - At the end of your commit message, add **two empty lines**, followed by the `Co-authored-by:` trailer:
-     `Co-authored-by: <AI Tool Name> <AI@users.noreply.github.com>`
+     `Co-authored-by: Antigravity <antigravity@noreply.invalid>`
    - Pass `--cleanup=verbatim` to `git commit` so Git preserves both empty lines instead of collapsing them into one.
 
 ## Example
@@ -37,5 +37,5 @@ git commit -m "feat: Implement user registration endpoint
 
 Used an AI assistant to generate the initial boilerplate for the controller and service, then manually added validation logic.
 
-Co-authored-by: Antigravity <AI@users.noreply.github.com>"
+Co-authored-by: Antigravity <antigravity@noreply.invalid>"
 ```
