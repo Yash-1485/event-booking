@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { EventsDashboard } from '@/components/events/EventsDashboard';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/lib/auth';
@@ -36,12 +37,5 @@ export default function HomePage() {
         );
     }
 
-    return (
-        <section className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Upcoming Events</h1>
-            <p className="text-sm text-muted-foreground">
-                Events listing, search, filters, and pagination will be added in Part 3.
-            </p>
-        </section>
-    );
+    return <EventsDashboard />;
 }
