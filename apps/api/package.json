@@ -8,6 +8,7 @@
         "build": "tsc -p tsconfig.build.json",
         "start": "node dist/server.js",
         "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand",
+        "test:report": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand --json --outputFile=../../reports/api-results.json",
         "test:coverage": "jest --coverage",
         "prisma:generate": "prisma generate",
         "prisma:migrate": "prisma migrate dev",

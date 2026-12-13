@@ -19,6 +19,7 @@ coverage/
 .nyc_output/
 test-results/
 apps/api/reports/
+reports/*.json
 
 # Logs
 *.log

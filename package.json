@@ -21,6 +21,7 @@
         "test:api": "npm run test -w apps/api",
         "test:web": "npm run test -w apps/web",
         "test": "npm run test:api && npm run test:web",
+        "test:report": "npm run test:report -w apps/api && npm run test:report -w apps/web && node scripts/generate-test-report.mjs",
         "build:api": "npm run build -w apps/api",
         "lint": "eslint .",
         "format": "prettier --write .",

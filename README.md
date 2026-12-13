@@ -132,5 +132,51 @@ npm run start:web   # Start built Next.js Web only
 npm test            # Run both API and Web test suites
 npm run test:api    # Run backend Jest + Supertest suite
 npm run test:web    # Run frontend Vitest + React Testing Library suite
+npm run test:report # Generate combined Markdown test report in reports/test-report.md
 npm run format      # Format codebase with Prettier
 ```
+
+---
+
+## 9. Test Report
+
+Run `npm run test:report` from the repository root to execute both backend and frontend suites and generate [reports/test-report.md](./reports/test-report.md).
+
+---
+
+## 10. Screenshots
+
+### User Registration
+![User Registration View](./public/user-register-view.png)
+
+### Events Dashboard & Filters
+![User Events View](./public/user-events-view.png)
+
+### My Bookings
+![User Bookings View](./public/user-bookings-view.png)
+
+### Admin Events Management
+![Admin Events View](./public/admin-events-view.png)
+
+### Admin Create / Edit / Delete Actions
+![Admin Event Actions View](./public/admin-event-add-edit-delete-view.png)
+
+### Admin Edit Event Modal
+![Admin Edit Modal View](./public/admin-events-edit-modal-view.png)
+
+---
+
+## 11. My AI Usage
+
+### AI Tools Used
+- **Antigravity (powered by Gemini)**: Primary coding, testing, and refactoring assistant inside the IDE.
+- **ChatGPT / Gemini**: Initial architecture brainstorming and assessment requirement breakdown.
+
+### How I Used AI
+- **Architecture & Planning**: Used AI to structure the monorepo (`apps/api` + `apps/web`), align frontend domain types and services with the Express + Prisma backend contracts, and partition frontend implementation into reviewable parts.
+- **Test-Driven Development (TDD)**: Prompted AI to write Vitest + React Testing Library tests (`tests/unit/` and `tests/components/`) before implementing each frontend component, validator, and service, following Red → Green → Refactor.
+- **UI & Component Scaffolding**: Used AI to scaffold the Next.js 15 App Router pages, ShadCN UI components, light/dark theme toggle, and clean neutral styling.
+- **Debugging & Build Tooling**: Used AI to diagnose and fix real integration issues—such as preserving nested `event` details when cancelling a booking, fixing CSS font-variable fallback in Tailwind v4, configuring `apps/api/tsconfig.build.json`, and setting up `npm run setup:app`, `concurrently` scripts, GitHub Actions CI/CD, and the automated `reports/test-report.md` generator.
+
+### Reflection on Workflow Impact
+Using AI significantly accelerated boilerplate setup, test authoring, and documentation while keeping focus on clean SOLID boundaries and end-to-end correctness. Reviewing AI-generated code against actual backend API contracts and running live manual checks remained essential—for example, catching how `POST /api/bookings/:id/cancel` returns a booking without the nested `event` object and adjusting both the component and its unit test accordingly.

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:report": "vitest run --reporter=default --reporter=json --outputFile=../../reports/web-results.json",
     "test:watch": "vitest"
   },
   "dependencies": {
