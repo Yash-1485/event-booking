@@ -76,7 +76,7 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api' }}
         run: npm run build
 
-  deploy-vercel:
+  deploy-web:
     name: Deploy Frontend to Vercel
     needs: test-and-build
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -110,4 +110,38 @@ jobs:
 
       - name: Deploy prebuilt output to Vercel
         working-directory: apps/web
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+  deploy-api:
+    name: Deploy Backend API to Vercel
+    needs: test-and-build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_API_PROJECT_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel environment configuration
+        working-directory: apps/api
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Vercel production output
+        working-directory: apps/api
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy prebuilt output to Vercel
+        working-directory: apps/api
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
